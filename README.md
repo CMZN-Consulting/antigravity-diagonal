@@ -109,8 +109,8 @@ All four agents share one strict **dispatch payload** and one **compact file-bac
   - `gemini-4-hydrogen-high` (`Gemini 4 Hydrogen (High)`)
   - `gemini-4-neon-medium` (`Gemini 4 Neon (Medium)`)
   - `gemini-4-carbon-low` (`Gemini 4 Carbon (Low)`)
-  - Available on Google AI Pro (paid / eligible trial), Google AI Ultra, Gemini Enterprise, or a personal Gemini API key (`GEMINI_API_KEY`). If any of the four models is absent, Diagonal fails closed during Step 0 preflight rather than silently downgrading.
-- **Note on Antigravity plugin schema & exact model pinning:** Antigravity's `agents/*.md` loader currently validates frontmatter `model:` strictly against its four abstract tiers (`inherit | flash_lite | flash | pro`) and skips agent files with raw model slugs. Diagonal therefore ships valid tier mappings (`pro`, `flash_lite`, `flash`, `pro`) in `agents/*.md` with `mainAgent: true` and `subagent: true`, while `skills/diagonal/SKILL.md` enforces exact `(model, effort)` pinning fail-closed via `swarm` in interactive App/CLI sessions (or via `agy -p --agent <role> --model <slug>` in headless CLI/CI pipelines).
+  - Available on **Vertex AI (postpay / ADC)**, **Gemini Enterprise**, Google AI Pro (paid / eligible trial), Google AI Ultra, or a personal Gemini API key (`GEMINI_API_KEY`). If any of the four models is absent, Diagonal fails closed during Step 0 preflight rather than silently downgrading.
+- **Note on Antigravity plugin schema & exact model pinning:** Antigravity's `agents/*.md` loader currently validates frontmatter `model:` strictly against its four abstract tiers (`inherit | flash_lite | flash | pro`) and skips agent files with raw model slugs. Diagonal therefore ships valid tier mappings (`pro`, `flash_lite`, `flash`, `pro`) in `agents/*.md` with `mainAgent: true` and `subagent: false`—blocking silent coarse-tier auto-routing via `invoke_subagent` outside `/diagonal` while preserving headless `agy --agent <role> --model <slug> -p "<prompt>"`—and `skills/diagonal/SKILL.md` enforces exact `(model, effort)` pinning fail-closed via `swarm` in interactive App/CLI sessions.
 - **Customizing models or roles:** fork this repository and edit `agents/` (and the pinned model table in `skills/diagonal/SKILL.md`) to fit your account or team lineup.
 
 ---
@@ -133,7 +133,7 @@ agy plugin validate --strict .
 agy plugin install .
 ```
 
-Verify all 4 required models are active on your account:
+Verify all 4 required models are active on your account (including **Vertex AI (postpay / ADC)** and **Gemini Enterprise**):
 
 ```bash
 agy models | grep -E '^gemini-4-(neon-(xhigh|medium)|hydrogen-high|carbon-low)\b'

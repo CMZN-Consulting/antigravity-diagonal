@@ -154,13 +154,13 @@ for slug in gemini-4-neon-xhigh gemini-4-hydrogen-high gemini-4-neon-medium gemi
 done
 
 # 2. Plan upfront with Neon @ XHigh
-agy -p --agent planner --model gemini-4-neon-xhigh --output-format json "<objective + output_path>"
+agy --agent planner --model gemini-4-neon-xhigh --output-format json -p "<objective + output_path>"
 
 # 3. Dispatch executors in parallel on exact pinned models
-agy -p --agent deep-and-thorough --model gemini-4-hydrogen-high --output-format json "<S1-T1 payload>" &
-agy -p --agent well-rounded      --model gemini-4-neon-medium   --output-format json "<S1-T2 payload>" &
-agy -p --agent quick-and-sharp   --model gemini-4-carbon-low    --output-format json "<S1-T3 payload>" &
+agy --agent deep-and-thorough --model gemini-4-hydrogen-high --output-format json -p "<S1-T1 payload>" &
+agy --agent well-rounded      --model gemini-4-neon-medium   --output-format json -p "<S1-T2 payload>" &
+agy --agent quick-and-sharp   --model gemini-4-carbon-low    --output-format json -p "<S1-T3 payload>" &
 wait
 ```
 
-Because `agy -p --model <slug>` exits non-zero (`exit 1`) on any unavailable model, this path also enforces Diagonal's hard model requirement with zero degraded fallback.
+Because `agy --model <slug> -p "<prompt>"` exits non-zero (`exit 1`) on any unavailable model, this path also enforces Diagonal's hard model requirement with zero degraded fallback.

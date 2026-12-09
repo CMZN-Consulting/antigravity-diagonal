@@ -10,7 +10,7 @@ description: >-
   frontier-judgment lookups or second opinions.
 model: flash_lite
 mainAgent: true
-subagent: true
+subagent: false
 commandExecutionPolicy: sandbox
 inheritMcp: true
 inheritCustomizations: true

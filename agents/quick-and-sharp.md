@@ -10,7 +10,7 @@ description: >-
   exhaustive sweeps.
 model: pro
 mainAgent: true
-subagent: true
+subagent: false
 commandExecutionPolicy: sandbox
 inheritMcp: true
 inheritCustomizations: true

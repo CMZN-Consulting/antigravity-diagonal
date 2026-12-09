@@ -33,7 +33,7 @@ Diagonal strictly requires **all four** exact Gemini 4 `(model, effort)` slots. 
 
 ## 2. Step 0 — Fail-Closed Preflight
 
-Why `swarm` is used for interactive execution: Antigravity's `invoke_subagent` tool currently accepts only coarse tier enums (`inherit | flash_lite | flash | pro`) and cannot pin exact `(model, effort)` slugs. **This skill explicitly instructs Main to use the `swarm` tool** so every role runs on its exact Gemini 4 `(model, effort)` slug and `planner` sleeps at zero token cost between steps.
+Why `swarm` is used for interactive execution: Antigravity's `invoke_subagent` tool currently accepts only coarse tier enums (`inherit | flash_lite | flash | pro`) and cannot pin exact `(model, effort)` slugs. All four bundled `agents/*.md` therefore set `subagent: false` and `mainAgent: true`—preventing silent coarse-tier auto-routing via `invoke_subagent` outside `/diagonal` while preserving headless `agy --agent <role> --model <exact-slug> -p "<prompt>"`. **This skill explicitly instructs Main to use the `swarm` tool** so every role runs on its exact Gemini 4 `(model, effort)` slug and `planner` sleeps at zero token cost between steps.
 
 1. **Interactive App / CLI session (`swarm` tool available — primary path):**
    - Call `swarm(action="models", all=true)`.
@@ -41,7 +41,7 @@ Why `swarm` is used for interactive execution: Antigravity's `invoke_subagent` t
      `gemini-4-neon-xhigh`, `gemini-4-hydrogen-high`, `gemini-4-neon-medium`, `gemini-4-carbon-low`.
    - If **any** of the four is missing: **STOP IMMEDIATELY**. Do not start a swarm or spawn any worker. Report the exact missing model(s) and state that Diagonal requires all 3 Gemini 4 models / 4 effort tiers with no degraded fallback (users who want another lineup can fork `agents/` and `skills/diagonal/SKILL.md`).
 2. **Headless CLI / CI pipeline (`swarm` tool unavailable, unsandboxed `agy` on `PATH`):**
-   - Run `agy models` and verify all four exact slugs appear. If any is missing, exit immediately with the missing slugs. Use `agy -p --agent <role> --model <exact-slug> --output-format json` per [references/contract.md](references/contract.md).
+   - Run `agy models` and verify all four exact slugs appear. If any is missing, exit immediately with the missing slugs. Use `agy --agent <role> --model <exact-slug> --output-format json -p "<prompt>"` per [references/contract.md](references/contract.md).
 3. **Neither exact-pinning runtime available:**
    - **STOP IMMEDIATELY** and tell the user this surface cannot enforce Diagonal's 4-tier exact `(model, effort)` pinning (do not silently degrade to coarse `invoke_subagent` tiers).
 

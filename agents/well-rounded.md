@@ -10,7 +10,7 @@ description: >-
   lookups or second opinions.
 model: flash
 mainAgent: true
-subagent: true
+subagent: false
 commandExecutionPolicy: sandbox
 inheritMcp: true
 inheritCustomizations: true

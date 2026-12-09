@@ -11,7 +11,7 @@
     "Use /diagonal to diagnose these failing tests, isolate the root cause, and ship a verified fix"
   ],
   "author": {
-    "name": "CMZN Trading & Consulting",
+    "name": "CMZN Consulting",
     "url": "https://github.com/CMZN-Consulting"
   },
   "homepage": "https://github.com/CMZN-Consulting/antigravity-diagonal",
