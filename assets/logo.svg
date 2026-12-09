@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Diagonal 4-tier Gemini 4 orchestration logo">
+  <defs>
+    <linearGradient id="bg" x1="24" y1="24" x2="232" y2="232" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="diag" x1="68" y1="92" x2="196" y2="188" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <!-- 10% transparent padding around a dark slate badge legible on both Light and Dark themes -->
+  <rect x="24" y="24" width="208" height="208" rx="44" fill="url(#bg)" stroke="#475569" stroke-width="4"/>
+  <!-- Subtle effort/weight axes -->
+  <path d="M56 196 H200 M56 196 V60" stroke="#64748B" stroke-width="4" stroke-linecap="round" opacity="0.65"/>
+  <!-- Planner fan-out edges (Neon XHigh -> 3 diagonal executors) -->
+  <path d="M132 76 L80 112 M132 76 L132 140 M132 76 L184 168" stroke="#94A3B8" stroke-width="4" stroke-dasharray="6 6" stroke-linecap="round" opacity="0.8"/>
+  <!-- Anti-diagonal effort-inversion spine -->
+  <path d="M80 112 L132 140 L184 168" stroke="url(#diag)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <!-- Planner node: Neon @ XHigh -->
+  <circle cx="132" cy="76" r="15" fill="#A855F7" stroke="#F8FAFC" stroke-width="4"/>
+  <!-- Executor 1: Hydrogen @ High (lightest model, high effort) -->
+  <circle cx="80" cy="112" r="12" fill="#38BDF8" stroke="#F8FAFC" stroke-width="3.5"/>
+  <!-- Executor 2: Neon @ Medium (balanced generalist) -->
+  <circle cx="132" cy="140" r="12" fill="#818CF8" stroke="#F8FAFC" stroke-width="3.5"/>
+  <!-- Executor 3: Carbon @ Low (heaviest model, low effort) -->
+  <circle cx="184" cy="168" r="12" fill="#F59E0B" stroke="#F8FAFC" stroke-width="3.5"/>
+</svg>

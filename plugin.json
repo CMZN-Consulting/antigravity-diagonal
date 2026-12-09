@@ -1,0 +1,29 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "diagonal",
+  "displayName": "Diagonal",
+  "version": "1.0.0",
+  "description": "4-tier Gemini 4 orchestration: Neon XHigh planner over parallel Hydrogen High, Neon Medium, and Carbon Low executors with exception-only replanning.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Use /diagonal to audit our API handlers for auth and validation edge cases, patch defects, and verify with targeted tests",
+    "Use /diagonal to refactor this module cleanly with parallel implementation and spec-compliance verification",
+    "Use /diagonal to diagnose these failing tests, isolate the root cause, and ship a verified fix"
+  ],
+  "author": {
+    "name": "CMZN Trading & Consulting",
+    "url": "https://github.com/CMZN-Consulting"
+  },
+  "homepage": "https://github.com/CMZN-Consulting/antigravity-diagonal",
+  "repository": "https://github.com/CMZN-Consulting/antigravity-diagonal",
+  "license": "MIT",
+  "keywords": [
+    "orchestration",
+    "multi-agent",
+    "subagents",
+    "gemini-4",
+    "planner",
+    "dag",
+    "parallel"
+  ]
+}
