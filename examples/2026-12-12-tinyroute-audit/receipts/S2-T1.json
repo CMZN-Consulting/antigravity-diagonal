@@ -1,0 +1,14 @@
+{
+  "task_id": "S2-T1",
+  "status": "ok",
+  "artifact_path": "/tmp/diagonal/20261212T193800Z-tinyroute-audit/S2-T1.md",
+  "summary": "Added @require_auth to create_item ('POST /items') and export_items ('GET /items/export') in /tmp/diagonal-demo/src/tinyroute/handlers.py while preserving public handlers get_health and get_version and existing decorators on list_items and get_item. Verified via python3 -B that all 4 protected routes enforce _requires_auth and raise AuthError without a valid Bearer token, create_item and export_items return expected 201/200 responses with a valid Bearer token, and only handlers.py was modified with zero untracked files.",
+  "throws": [],
+  "counts": {
+    "items_checked": 6,
+    "items_total": 6,
+    "checks_passed": 4,
+    "checks_failed": 0,
+    "files_modified": 1
+  }
+}

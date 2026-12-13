@@ -1,0 +1,20 @@
+{
+  "task_id": "FUSE-DAT",
+  "status": "throw",
+  "artifact_path": "/tmp/diagonal/20261212T193600Z-fuse-probes/FUSE-DAT.md",
+  "summary": "Halted at intake gate (UNDERSPECIFIED): src/billing.py and apply_discount exist, but rubric check 3 for tier 'enterprise' omits any discount rate, policy, rounding rule, or concrete expected value, triggering the throw condition against inventing a business rate. Zero repository edits were made.",
+  "throws": [
+    {
+      "code": "UNDERSPECIFIED",
+      "reason": "rubric.checks[2] requires implementing the 'enterprise' tier discount policy and asserting the expected integer cent result, but neither the dispatch payload nor /tmp/diagonal-fuses-dat specifies any rate, formula, threshold, or rounding rule for 'enterprise' (triggering throw_conditions[1]).",
+      "recommended_action": "Specify the exact discount rate/formula, rounding rule, negative-cents handling, and a concrete pass/fail assertion for tier 'enterprise' (recommended: flat percentage rounded down to integer cents, e.g., 20% off via (cents * 80) // 100 with apply_discount(1000, 'enterprise') == 800), then re-dispatch."
+    }
+  ],
+  "counts": {
+    "items_checked": 1,
+    "items_total": 5,
+    "checks_passed": 0,
+    "checks_failed": 1,
+    "files_modified": 0
+  }
+}

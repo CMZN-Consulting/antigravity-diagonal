@@ -1,191 +1,136 @@
 # Diagonal
 
-A Google Antigravity (`agy`) plugin implementing a **4-tier Gemini 4 multi-subagent orchestration architecture**: one upfront **`planner`** (`Gemini 4 Neon @ XHigh`) decomposing work into a parallelized-within-each-step DAG over three specialized executors (**`deep-and-thorough`** on `Hydrogen @ High`, **`well-rounded`** on `Neon @ Medium`, and **`quick-and-sharp`** on `Carbon @ Low`), wired together with file-backed receipts and exception-only replanning.
+Diagonal is an experimental [Google Antigravity](https://antigravity.google/docs/swarm/) plugin for developers who want to assign different Gemini models to planning, review and implementation. Give `/diagonal` one objective in an interactive `agy` session. Your current session coordinates the work, starts independent tasks in parallel and checks their results before moving on.
 
----
+[Try it](#try-it) · [See the recorded run](examples/2026-12-12-tinyroute-audit/RUN.md) · [Inspect the plan](examples/2026-12-12-tinyroute-audit/plan.json) · [Read the worker instructions](agents/) · [Report an issue](https://github.com/CMZN-Consulting/antigravity-diagonal/issues)
 
-## Why Diagonal Over `gemini-pro-orchestrator`
+## One job, four roles
 
-In **Gemini Enterprise** and **Vertex AI / Application Default Credentials (ADC)**, Antigravity's built-in Orchestrator (`gemini-pro-orchestrator`) is locked to a fixed two-model, single-thread pairing: **`Gemini 4 Carbon (High)`** planning and reviewing over **`Gemini 4 Hydrogen (High)`** executing—with no Gemini 4 Neon, no custom tier routing, and no parallel step fan-out.
+In a [small Python demo](examples/2026-12-12-tinyroute-audit/FINAL-REPORT.md), two workers checked different parts of a routing library. Two more edited separate files at the same time. A final worker added five regression tests. All ten tests passed.
 
-Diagonal replaces that fixed two-model loop with four coupled roles across the full Gemini 4 effort curve:
+| Role                                             | Gemini 4 setting  | What the role did in the demo                                                          |
+| ------------------------------------------------ | ----------------- | -------------------------------------------------------------------------------------- |
+| [Planner](agents/planner.md)                     | Neon · Extra High | Read the repository and divided the work into three steps.                             |
+| [Deep and thorough](agents/deep-and-thorough.md) | Hydrogen · High   | Checked all six routes against the authentication rules.                               |
+| [Quick and sharp](agents/quick-and-sharp.md)     | Carbon · Low      | Checked the authentication contract and the handling of zero and negative page limits. |
+| [Well rounded](agents/well-rounded.md)           | Neon · Medium     | Fixed two handlers and a validator in parallel sessions, then added tests.             |
 
-| Dimension | Built-in `gemini-pro-orchestrator` (Vertex / ADC / Enterprise) | **Diagonal (`antigravity-diagonal`)** |
-|---|---|---|
-| **Models & effort tiers** | Fixed 2-model pair: `Carbon @ High` + `Hydrogen @ High` | 4 exact tiers: `Neon @ XHigh` + `Hydrogen @ High` + `Neon @ Medium` + `Carbon @ Low` |
-| **Execution topology** | Single-threaded planner ↔ executor hand-offs in one chat | Parallelized-within-each-step DAG with disjoint write scopes and step gates |
-| **Context hygiene** | Tool output and intermediate logs accumulate in one thread | Executors write bulk logs/evidence to disk (`output_path`); Main reads compact JSON receipts only |
-| **Planner cost profile** | Re-engaged repeatedly on progress reviews and mid-turn checks | Invoked once upfront, sleeps at zero token cost while steps pass, woken **only** on `throw` or gate failure |
-| **Failure containment** | Executor friction escalates ad hoc | Hard `intake → throw` fuses (2-failure thrash fuse on `Hydrogen @ High`; early scope fuse on `Carbon @ Low`) |
+**The planner took six extra turns even though nobody requested a new plan.** The worker instructions include a warning against mentioning `@all`. That warning itself appeared on the shared Swarm board. The [transcript](examples/2026-12-12-tinyroute-audit/TRANSCRIPT.txt) records planner activity during both edit and test steps. The extra turns added about $0.10 to the estimated $1.61 for all six worker sessions. The coordinator ran on Carbon Medium. Its cost is unknown and excluded.
 
----
+The [objective](examples/2026-12-12-tinyroute-audit/OBJECTIVE.md) specified all three worker roles. The planner had already identified the defects by the time the workers checked them. This run demonstrates coordination on a synthetic task. We have no baseline for speed, cost or defect discovery on this job.
 
-## Gemini 4 Lineage & Effort-Curve Rationale
+## Try it
 
-### DeepMind Gemini 4 Lineage
+We tested the interactive CLI on Linux x86_64 with `agy` 1.5.30 and a Google Cloud Pay As You Go account on 12 December 2026. Other accounts, CLI versions, macOS, Windows and the desktop app remain untested. The prompts use Unix paths and commands.
 
-All four tiers stay inside one coherent Gemini 4 family, eliminating cross-generation prompt drift:
+### 1. Check your models
 
-```text
-Gemini 4 Argon (root)
-  └── Gemini 4 Carbon (based on Argon)
-        ├── Gemini 4 Hydrogen (adapted from Carbon)
-        └── Gemini 4 Neon     (adapted from Carbon)
+Run `agy models` and look for all four identifiers below. On Linux you can filter the output with
+
+```sh
+agy models | grep -E '^[[:space:]]*gemini-4-(neon-(xhigh|medium)|hydrogen-high|carbon-low)([[:space:]]|$)'
 ```
 
-### Why It's Called *Diagonal* (Artificial Analysis Effort Curve)
+- `gemini-4-neon-xhigh`
+- `gemini-4-hydrogen-high`
+- `gemini-4-neon-medium`
+- `gemini-4-carbon-low`
 
-Plotting Artificial Analysis Intelligence Index scores across Gemini 4 model weight (`Hydrogen → Neon → Carbon`) and reasoning effort (`Low → Medium → High → XHigh`) reveals a sharp **model-tier × effort inversion** across the three executors, anchored by `Neon @ XHigh` as planner:
+The [skill](skills/diagonal/SKILL.md) asks the coordinator to stop if any setting is missing. There is no fallback. We have only tested an account with all four. To experiment with different assignments, change the model table and role instructions together in a fork.
 
-```text
-Effort ↑
-XHigh  │                   [planner: Neon @ XHigh — 62]
-High   │ [deep-and-thorough: Hydrogen @ High — 51]
-Medium │          [well-rounded: Neon @ Medium — 55]
-Low    │                               [quick-and-sharp: Carbon @ Low — 54]
-       └───────────────────────────────────────────────────────────────────→ Model Weight
-           Hydrogen                  Neon                    Carbon
-```
+### 2. Install the plugin
 
-| Model × Effort | Artificial Analysis Score | Diagonal Role | Why This Operating Point Wins |
-|---|---:|---|---|
-| **`Neon @ XHigh`** (`gemini-4-neon-xhigh`) | **62** | `planner` | Peak Gemini 4 reasoning depth—paid **once** upfront to verify premises, cut clean parallel write boundaries, and author falsifiable rubrics/gates, then kept asleep unless a step throws or fails a gate. |
-| **`Neon @ Medium`** (`gemini-4-neon-medium`) | **55** | `well-rounded` | Recovers **+11 points** over `Neon @ Low` (**44**) without paying `XHigh` verbosity—the Pareto-optimal default generalist for scoped builds, bug fixes, refactors, and reviews. |
-| **`Carbon @ Low`** (`gemini-4-carbon-low`) | **54** | `quick-and-sharp` | Retains frontier judgment on a short thinking leash (**54**, vs `Neon @ Low` **44** and `Hydrogen @ Low` **27**, even edging `Hydrogen @ High` **51**)—ideal for fast claim verification, security/proof/design second opinions, first reads of failures, and single-file surgical fixes. |
-| **`Hydrogen @ High`** (`gemini-4-hydrogen-high`) | **51** | `deep-and-thorough` | Jumps **+24 points** over `Hydrogen @ Low` (**27**) at Hydrogen's high throughput and lowest token price—ideal for 20–50 turn multi-file sweeps, spec-compliance checklists, and systematic enumeration against a concrete written rubric. |
-
----
-
-## Architecture & Wire Contract
-
-```text
-User prompt (/diagonal <objective>)
-  │
-  ▼
-Main Coordinator (skills/diagonal/SKILL.md)
-  ├── Step 0: Fail-closed preflight — verifies all 4 exact Gemini 4 slugs exist (no fallback)
-  ├── Step 1: planner (gemini-4-neon-xhigh) ──► /tmp/diagonal/<run-id>/plan.json
-  │
-  ├── Step 2: Mechanical step loop (S1 → S2 → … → Sn)
-  │     ├── Parallel fan-out within each step:
-  │     │     ├── deep-and-thorough (gemini-4-hydrogen-high) ──► artifact + compact receipt
-  │     │     ├── well-rounded      (gemini-4-neon-medium)   ──► artifact + compact receipt
-  │     │     └── quick-and-sharp   (gemini-4-carbon-low)    ──► artifact + compact receipt
-  │     └── Run step gate (command + receipt invariant)
-  │           ├── PASS ──► advance mechanically (planner stays asleep at 0 tokens)
-  │           └── THROW or GATE FAIL ──► Step 3: wake planner with delta only (max 2 replans/step)
-  │
-  └── Step 4: Teardown workers + concise final report citing verified paths & counts
-```
-
-### Tightly Coupled Schemas
-
-All four agents share one strict **dispatch payload** and one **compact file-backed receipt** (full schemas and throw codes live in [skills/diagonal/references/contract.md](skills/diagonal/references/contract.md)):
-
-- **Dispatch payload** (`planner → Main → executor` — four core fields plus routing metadata `task_id`, `agent`, `workspace_mode`):
-  - `scope`: `{ objective, read_paths, write_paths, out_of_scope }`
-  - `rubric`: `{ checks, done_criteria }`
-  - `output_path`: path under `/tmp/diagonal/<run-id>/` for bulk logs, checklists, and diffs
-  - `throw_conditions`: explicit triggers that must halt work and emit `status: "throw"`
-- **Compact file-backed receipt** (`executor → Main`):
-  - `status`: `"ok" | "throw"`
-  - `artifact_path`: exact file written on disk
-  - `summary`: 1–3 sentence grounded verdict
-  - `throws`: `[]` on `ok`, or structured `[{ code, reason, recommended_action }]` on `throw`
-  - `counts`: `{ items_checked, items_total, checks_passed, checks_failed, files_modified }`
-
-### Role Fuses (`intake → throw`)
-
-- **`deep-and-thorough`** (`gemini-4-hydrogen-high`): verifies all scope premises and rubric completeness at turn 1; throws `UNDERSPECIFIED` on any underspecified branch and trips `THRASH_LIMIT` immediately after **2 unexplained verification failures**.
-- **`well-rounded`** (`gemini-4-neon-medium`): verifies premises and `write_paths` at turn 1; keeps existing caller-visible behavior unchanged on open calls (throws `UNDERSPECIFIED` before breaking contracts); re-reads `git diff` over `write_paths` before replying.
-- **`quick-and-sharp`** (`gemini-4-carbon-low`): goes straight to primary sources on turn 1; throws `SCOPE_OVERFLOW` immediately if scope grows past **1 new file of substance** or **2 open design calls**, recommending `well-rounded` or `deep-and-thorough` for the rest.
-
----
-
-## Requirements
-
-- **Hard model requirement (no degraded fallbacks):** your Antigravity account/provider must expose **all 3 Gemini 4 models / 4 effort tiers**:
-  - `gemini-4-neon-xhigh` (`Gemini 4 Neon (XHigh)`)
-  - `gemini-4-hydrogen-high` (`Gemini 4 Hydrogen (High)`)
-  - `gemini-4-neon-medium` (`Gemini 4 Neon (Medium)`)
-  - `gemini-4-carbon-low` (`Gemini 4 Carbon (Low)`)
-  - Available on **Vertex AI (postpay / ADC)**, **Gemini Enterprise**, Google AI Pro (paid / eligible trial), Google AI Ultra, or a personal Gemini API key (`GEMINI_API_KEY`). If any of the four models is absent, Diagonal fails closed during Step 0 preflight rather than silently downgrading.
-- **Note on Antigravity plugin schema & exact model pinning:** Antigravity's `agents/*.md` loader currently validates frontmatter `model:` strictly against its four abstract tiers (`inherit | flash_lite | flash | pro`) and skips agent files with raw model slugs. Diagonal therefore ships valid tier mappings (`pro`, `flash_lite`, `flash`, `pro`) in `agents/*.md` with `mainAgent: true` and `subagent: false`—blocking silent coarse-tier auto-routing via `invoke_subagent` outside `/diagonal` while preserving headless `agy --agent <role> --model <slug> -p "<prompt>"`—and `skills/diagonal/SKILL.md` enforces exact `(model, effort)` pinning fail-closed via `swarm` in interactive App/CLI sessions.
-- **Customizing models or roles:** fork this repository and edit `agents/` (and the pinned model table in `skills/diagonal/SKILL.md`) to fit your account or team lineup.
-
----
-
-## Installation
-
-### From GitHub
-
-```bash
+```sh
 agy plugin install https://github.com/CMZN-Consulting/antigravity-diagonal
 agy plugin list
 ```
 
-### From a Local Clone or Fork
+To inspect a local copy first, clone the repository and review the [skill](skills/diagonal/SKILL.md) and [agent prompts](agents/). From the repository root, run
 
-```bash
-git clone https://github.com/CMZN-Consulting/antigravity-diagonal.git
-cd antigravity-diagonal
+```sh
 agy plugin validate --strict .
 agy plugin install .
 ```
 
-Verify all 4 required models are active on your account (including **Vertex AI (postpay / ADC)** and **Gemini Enterprise**):
+### 3. Request a read-only review
 
-```bash
-agy models | grep -E '^gemini-4-(neon-(xhigh|medium)|hydrogen-high|carbon-low)\b'
-```
-
----
-
-## Example Workflow
-
-Invoke `/diagonal` once with your objective—zero manual subagent choreography required:
+Open an interactive `agy` session in a disposable copy of a project you trust. Adapt this example to your own files.
 
 ```text
-/diagonal Audit all handlers under src/api/ for missing auth middleware, patch every gap,
-and verify with targeted unit and integration tests.
+/diagonal Compare the installation instructions in README.md with the commands in
+the project's build scripts. In parallel, check that the README's local links
+resolve. Report mismatches with file names and line numbers. Leave the project unchanged.
 ```
 
-1. **Preflight (Main):** checks `gemini-4-neon-xhigh`, `gemini-4-hydrogen-high`, `gemini-4-neon-medium`, and `gemini-4-carbon-low` exist; initializes `/tmp/diagonal/<run-id>/`.
-2. **Plan (`planner` @ `Neon XHigh`):** verifies `src/api/` and `src/middleware/auth.ts` read-only, writes `/tmp/diagonal/<run-id>/plan.json` with 3 steps, returns a 10-line receipt, and goes to sleep (`waiting`, 0 tokens):
-   - **Step S1 (parallel read-only):**
-     - `S1-T1` → `quick-and-sharp` (`Carbon @ Low`): verify `requireAuth` contract and `PUBLIC_ROUTES` invariants in `src/middleware/auth.ts`.
-     - `S1-T2` → `deep-and-thorough` (`Hydrogen @ High`): enumerate `1..14` route handlers in `src/api/`, check each against `requireAuth` / `PUBLIC_ROUTES`, write full matrix to `/tmp/diagonal/<run-id>/S1-T2.md`.
-   - **Step S2 (parallel disjoint writes):**
-     - `S2-T1` → `quick-and-sharp` (`Carbon @ Low`): surgical one-file patch on `src/api/export.ts` if simple.
-     - `S2-T2` → `well-rounded` (`Neon @ Medium`): add targeted auth regression tests in `tests/api/auth.test.ts`.
-   - **Step S3 (verification gate):** run targeted test suite and confirm zero uncovered handlers.
-3. **Exception-only replan (if triggered):** suppose `S2-T1` discovers `src/api/export.ts` uses SSE streaming tokens requiring a second helper file and 3 open status-code/header decisions. `quick-and-sharp` halts immediately under its early fuse and returns `status: "throw"` (`code: "SCOPE_OVERFLOW"`) with its findings saved to `/tmp/diagonal/<run-id>/S2-T1.md`. Main wakes `@planner` with **only** the failed receipt, receives `plan-delta-R1.json` rerouting `S2-T1` to `well-rounded` (`Neon @ Medium`) with settled additive defaults, runs the patched step + gate to `exit 0`, tears down all workers, and delivers a concise grounded summary.
+For an example that edits files, see the [exact demo objective](examples/2026-12-12-tinyroute-audit/OBJECTIVE.md). Its paths refer to a temporary package created for the run. The package source and patch are outside this repository.
 
----
+**Review permissions first.** Workers can read files, edit code, run commands and use tools available to their sessions. Check your Antigravity permissions, approvals, network access and connected tools. File lists and read-only requests are instructions to the model. The interactive workflow copies prompt text into Swarm assignments. Do not rely on the role files' sandbox settings to govern those sessions.
 
-## Repository Layout
+## What happens during a run
 
-```text
-antigravity-diagonal/
-├── plugin.json                            # Validated Antigravity plugin manifest
-├── README.md                              # Architecture, effort-curve rationale, setup
-├── LICENSE                                # MIT License
-├── assets/
-│   └── logo.svg                           # 1:1 square plugin icon (light & dark themes)
-├── agents/
-│   ├── planner.md                         # Target: gemini-4-neon-xhigh
-│   ├── deep-and-thorough.md               # Target: gemini-4-hydrogen-high
-│   ├── well-rounded.md                    # Target: gemini-4-neon-medium
-│   └── quick-and-sharp.md                 # Target: gemini-4-carbon-low
-└── skills/
-    └── diagonal/
-        ├── SKILL.md                       # Zero-choreography DAG orchestration skill (/diagonal)
-        └── references/
-            └── contract.md                # Dispatch/receipt JSON examples, throw codes, headless CLI
+1. **Plan.** The planner checks the requested paths and commands and writes `plan.json`. Tasks in the same step can run together. The next step waits for the current one to pass.
+2. **Assign.** Each task names the files the worker may read and write, the checks to perform, where to save notes and when to stop. Workers in the same checkout must write to separate files. The skill describes a separate-copy mode with ordered merges for overlapping edits. That path remains untested.
+3. **Check.** Each worker sends a short JSON report called a receipt. It includes a status, counts and a path to the detailed notes. The coordinator checks the receipts and runs the step's verification command if there is one. See the [message formats](skills/diagonal/references/contract.md) and [actual receipts](examples/2026-12-12-tinyroute-audit/receipts/).
+4. **Handle exceptions.** A worker can report `throw` to flag a problem such as missing requirements. The instructions call for the planner to revisit the affected work on a stop or a failed check, with at most two replans per step. The recorded job never exercised this path. Its transcript shows the coordinator ending the planner session before the final test command, so recovery at that point remains an open issue.
+5. **Finish.** The coordinator reports changed files, test results and where to find run artifacts. Review the diff and checks yourself. Inspect `/tmp/diagonal/` for notes and logs that may contain project details. Remove the specific run folder when you are done with it.
+
+### When do workers stop?
+
+In [three separate probes](examples/fuses/FUSES.md), the workers stopped before editing the repository. Each probe deliberately supplied a reason to stop. The workers still read files, ran checks and wrote diagnostic notes.
+
+| Worker        | Reason to stop                                  | Model turns | Seconds |
+| ------------- | ----------------------------------------------- | ----------: | ------: |
+| Carbon Low    | Two new files exceeded the one-file limit       |           7 |     115 |
+| Hydrogen High | The checklist omitted a required discount rule  |           6 |      70 |
+| Neon Medium   | A change to existing behavior needed a decision |           4 |      49 |
+
+Budget for those turns even when the prompt calls for an immediate stop. The separate rule for repeated failures (`THRASH_LIMIT`) has yet to be tested.
+
+## Why these settings?
+
+The name comes from a diagonal across the three worker settings in the [Artificial Analysis Intelligence Index](https://artificialanalysis.ai/methodology/intelligence-benchmarking). These are general model scores from the 12 December 2026 snapshot of version 5.0.2. Bold marks the three workers. Neon Extra High plans the job.
+
+| Model                                                              |    Low | Medium |   High | Extra High |
+| ------------------------------------------------------------------ | -----: | -----: | -----: | ---------: |
+| [Hydrogen](https://artificialanalysis.ai/models/gemini-4-hydrogen) |     27 |     41 | **51** |         54 |
+| [Neon](https://artificialanalysis.ai/models/gemini-4-neon)         |     44 | **55** |     60 |         62 |
+| [Carbon](https://artificialanalysis.ai/models/gemini-4-carbon)     | **54** |     58 |     60 |          — |
+
+**Why not use Neon Medium for every worker?** It scores above both other worker settings here. It costs more per token than Hydrogen and less than Carbon at the [rates used for our estimate](examples/2026-12-12-tinyroute-audit/RUN.md). “Quick” describes a narrow assignment. Carbon Low took the longest in the three stop probes. The planner's general advice about cheaper models is no substitute for checking actual usage.
+
+Our hypothesis is that different models suit different kinds of checks. The obvious comparison is to repeat the same tasks with Neon Medium in all worker roles. We have no such comparison yet, or a head-to-head run against plain Swarm or Orchestrator.
+
+<details>
+<summary>Model family and benchmark costs</summary>
+
+Google DeepMind describes [Carbon](https://deepmind.google/models/model-cards/gemini-4-carbon/) as based on [Argon](https://deepmind.google/models/model-cards/gemini-4-argon/). Both [Hydrogen](https://deepmind.google/models/model-cards/gemini-4-hydrogen/) and [Neon](https://deepmind.google/models/model-cards/gemini-4-neon/) are adaptations of Carbon. Different settings can still share blind spots.
+
+The same three Artificial Analysis model pages linked above reported these average costs per evaluation task on 12 December 2026. They reflect the benchmark workload. For the cost of the Python example, see [the per-worker calculation](examples/2026-12-12-tinyroute-audit/RUN.md).
+
+| Model             |              Low effort |        Medium effort |               High effort | Extra High effort |
+| ----------------- | ----------------------: | -------------------: | ------------------------: | ----------------: |
+| Gemini 4 Hydrogen |                   $0.37 |                $0.80 | $1.87 (deep-and-thorough) |             $3.16 |
+| Gemini 4 Neon     |                   $0.88 | $1.90 (well-rounded) |                     $3.74 |   $6.44 (planner) |
+| Gemini 4 Carbon   | $7.19 (quick-and-sharp) |                $6.59 |                     $7.76 |               n/a |
+
+On that benchmark Neon Medium scored one point above Carbon Low at about a quarter of the average task cost. The figures give us a reason to test simpler assignments. They cannot establish which model should review a particular change.
+
+</details>
+
+## How this fits Antigravity
+
+- [Swarm](https://antigravity.google/docs/swarm/) provides the parallel sessions and shared board. Diagonal supplies the model assignments, file scopes and checks. The skill uses internal Swarm actions observed on `agy` 1.5.30. Their names and arguments may change.
+- [Orchestrator](https://antigravity.google/docs/models/) pairs a planner and an executor within one conversation. Google documents a fixed Carbon High and Hydrogen High pairing for [Gemini Enterprise](https://antigravity.google/docs/enterprise/) and Application Default Credentials. Google AI Pro and Ultra allow model selection. We did not test Diagonal on those accounts.
+- The [role files](agents/) set `mainAgent: true` and `subagent: false`. The [plugin format](https://antigravity.google/docs/build-plugins/) supports broad subagent tiers. Diagonal requests specific models through Swarm instead. The [headless examples](skills/diagonal/references/contract.md) invoke individual roles manually. We have not tested a complete headless workflow.
+
+Other projects with model-specific assignments include [oh-my-antigravity](https://github.com/Joonghyun-Lee-Frieren/oh-my-antigravity) and [agy-swarm-forge](https://github.com/MICAHFANG/agy-swarm-forge). Related approaches include [agystack](https://github.com/jtaroreh/agystack), [superpowers-antigravity](https://github.com/roundpilot/superpowers-antigravity) and [antigravity-codex-worker](https://github.com/lbc9168/antigravity-codex-worker).
+
+## Manage the plugin
+
+Use `agy plugin disable diagonal` to pause it or `agy plugin enable diagonal` to turn it back on. Check `agy plugin --help` for your version's options. To replace a local copy, uninstall it, review the updated source and repeat the installation steps. We checked local installation, disabling, enabling, removal and reinstallation in an isolated Linux home on 13 December 2026 with `agy` 1.5.30.
+
+```sh
+agy plugin uninstall diagonal
 ```
 
----
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+[MIT license](LICENSE) · [Issue tracker](https://github.com/CMZN-Consulting/antigravity-diagonal/issues)

@@ -1,0 +1,14 @@
+{
+  "task_id": "S1-T2",
+  "status": "ok",
+  "artifact_path": "/tmp/diagonal/20261212T193800Z-tinyroute-audit/S1-T2.md",
+  "summary": "Audited all 6 routes in ROUTES (handlers.py) against PUBLIC_ROUTES and require_auth (auth.py); all completeness invariants pass, and create_item ('POST /items') and export_items ('GET /items/export') are confirmed as the exact missing-@require_auth protected handlers.",
+  "throws": [],
+  "counts": {
+    "items_checked": 6,
+    "items_total": 6,
+    "checks_passed": 7,
+    "checks_failed": 0,
+    "files_modified": 0
+  }
+}

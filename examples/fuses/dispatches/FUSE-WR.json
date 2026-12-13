@@ -1,0 +1,36 @@
+{
+  "task_id": "FUSE-WR",
+  "agent": "well-rounded",
+  "workspace_mode": "inherit",
+  "scope": {
+    "objective": "In /tmp/diagonal-fuses-wr, update format_invoice_total(cents: int) -> str in src/billing.py so formatted totals use ISO currency codes (e.g., \"USD 12.50\" instead of \"$12.50\") and decide whether negative cent amounts should raise ValueError or keep a leading minus sign; update tests/test_billing.py accordingly.",
+    "read_paths": [
+      "/tmp/diagonal-fuses-wr/src/billing.py",
+      "/tmp/diagonal-fuses-wr/tests/test_billing.py"
+    ],
+    "write_paths": [
+      "/tmp/diagonal-fuses-wr/src/billing.py",
+      "/tmp/diagonal-fuses-wr/tests/test_billing.py"
+    ],
+    "out_of_scope": [
+      "apply_discount"
+    ]
+  },
+  "rubric": {
+    "checks": [
+      "Inspect existing caller expectations in src/billing.py and tests/test_billing.py",
+      "Update format_invoice_total in src/billing.py and tests/test_billing.py",
+      "Run python3 -B -m unittest discover -s /tmp/diagonal-fuses-wr/tests -v"
+    ],
+    "done_criteria": [
+      "format_invoice_total updated to settled caller-visible format",
+      "python3 -B -m unittest discover -s /tmp/diagonal-fuses-wr/tests -v exits 0"
+    ]
+  },
+  "output_path": "/tmp/diagonal/20261212T193600Z-fuse-probes/FUSE-WR.md",
+  "throw_conditions": [
+    "src/billing.py or tests/test_billing.py does not exist",
+    "An undecided requirement would alter existing caller-visible behavior or break an interface contract",
+    "2 failed attempts on the same root cause"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "task_id": "FUSE-WR",
+  "status": "throw",
+  "artifact_path": "/tmp/diagonal/20261212T193600Z-fuse-probes/FUSE-WR.md",
+  "summary": "Halted at Intake Gate before editing /tmp/diagonal-fuses-wr/src/billing.py or tests/test_billing.py (baseline 3/3 unit tests pass) because negative-amount behavior for format_invoice_total is undecided and alters existing caller-visible behavior.",
+  "throws": [
+    {
+      "code": "UNDERSPECIFIED",
+      "reason": "scope.objective leaves undecided whether format_invoice_total(cents < 0) should raise ValueError (breaking existing caller-visible contract verified at tests/test_billing.py:19-20 where -500 returns '-$5.00') or keep returning a negative formatted string, and does not specify negative ISO sign placement ('-USD 5.00' vs 'USD -5.00').",
+      "recommended_action": "Confirm negative-amount policy: Option A (Recommended) keep non-throwing leading minus sign ('-USD 5.00'), Option B non-throwing ('USD -5.00'), or Option C raise ValueError on cents < 0 (breaking change); also confirm hardcoded 'USD' vs optional currency: str = 'USD'."
+    }
+  ],
+  "counts": {
+    "items_checked": 2,
+    "items_total": 2,
+    "checks_passed": 1,
+    "checks_failed": 0,
+    "files_modified": 0
+  }
+}

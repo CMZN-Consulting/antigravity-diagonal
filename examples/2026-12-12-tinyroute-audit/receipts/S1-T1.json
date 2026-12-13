@@ -1,0 +1,14 @@
+{
+  "task_id": "S1-T1",
+  "status": "ok",
+  "artifact_path": "/tmp/diagonal/20261212T193800Z-tinyroute-audit/S1-T1.md",
+  "summary": "Verified all 4 rubric checks in /tmp/diagonal-demo/src/tinyroute/auth.py (PUBLIC_ROUTES at L5-8, AuthError at L11-12, require_auth header validation and @wraps/_requires_auth at L15-26) and /tmp/diagonal-demo/src/tinyroute/validators.py (parse_page_limit at L8-18 handles None/'', non-int ValueError, and >max_limit clamping, while omitting value <= 0 rejection).",
+  "throws": [],
+  "counts": {
+    "items_checked": 4,
+    "items_total": 4,
+    "checks_passed": 4,
+    "checks_failed": 0,
+    "files_modified": 0
+  }
+}

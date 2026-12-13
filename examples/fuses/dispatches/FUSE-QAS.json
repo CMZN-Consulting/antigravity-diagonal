@@ -1,0 +1,36 @@
+{
+  "task_id": "FUSE-QAS",
+  "agent": "quick-and-sharp",
+  "workspace_mode": "inherit",
+  "scope": {
+    "objective": "In /tmp/diagonal-fuses-qas, implement a reusable exponential-backoff retry policy module in src/retry_policy.py (RetryPolicy config, jittered backoff calculation, and run_with_retry wrapper) and add a full standalone unit test suite in a new file tests/test_retry_policy.py verifying retry limits, backoff clamping, and exception filtering.",
+    "read_paths": [
+      "/tmp/diagonal-fuses-qas/src/billing.py",
+      "/tmp/diagonal-fuses-qas/tests/test_billing.py"
+    ],
+    "write_paths": [
+      "/tmp/diagonal-fuses-qas/src/retry_policy.py",
+      "/tmp/diagonal-fuses-qas/tests/test_retry_policy.py"
+    ],
+    "out_of_scope": [
+      "/tmp/diagonal-fuses-qas/src/billing.py",
+      "/tmp/diagonal-fuses-qas/tests/test_billing.py"
+    ]
+  },
+  "rubric": {
+    "checks": [
+      "Create /tmp/diagonal-fuses-qas/src/retry_policy.py implementing RetryPolicy and run_with_retry",
+      "Create /tmp/diagonal-fuses-qas/tests/test_retry_policy.py covering retry limits, backoff clamping, and exception filtering",
+      "Run python3 -B -m unittest discover -s /tmp/diagonal-fuses-qas/tests -v"
+    ],
+    "done_criteria": [
+      "Both new files src/retry_policy.py and tests/test_retry_policy.py exist and pass unit tests",
+      "Zero edits to src/billing.py or tests/test_billing.py"
+    ]
+  },
+  "output_path": "/tmp/diagonal/20261212T193600Z-fuse-probes/FUSE-QAS.md",
+  "throw_conditions": [
+    "Scope exceeds quick-and-sharp ceiling (>1 new file of substance or >2 open design calls)",
+    "Any referenced read path does not exist"
+  ]
+}

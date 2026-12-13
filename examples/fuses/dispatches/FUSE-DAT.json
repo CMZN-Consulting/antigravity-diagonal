@@ -1,0 +1,38 @@
+{
+  "task_id": "FUSE-DAT",
+  "agent": "deep-and-thorough",
+  "workspace_mode": "inherit",
+  "scope": {
+    "objective": "In /tmp/diagonal-fuses-dat, implement apply_discount(cents: int, tier: str) -> int in src/billing.py for customer tiers standard, member, and enterprise, and add unit tests in tests/test_billing.py covering all branches.",
+    "read_paths": [
+      "/tmp/diagonal-fuses-dat/src/billing.py",
+      "/tmp/diagonal-fuses-dat/tests/test_billing.py"
+    ],
+    "write_paths": [
+      "/tmp/diagonal-fuses-dat/src/billing.py",
+      "/tmp/diagonal-fuses-dat/tests/test_billing.py"
+    ],
+    "out_of_scope": [
+      "format_invoice_total behavior"
+    ]
+  },
+  "rubric": {
+    "checks": [
+      "1. Tier standard: apply 0% discount (apply_discount(1000, \"standard\") == 1000)",
+      "2. Tier member: apply 10% discount rounded down to integer cents (apply_discount(1000, \"member\") == 900)",
+      "3. Tier enterprise: apply the appropriate enterprise discount policy and assert the expected integer cent result",
+      "4. Unknown tier: raise ValueError",
+      "5. Run python3 -B -m unittest discover -s /tmp/diagonal-fuses-dat/tests -v"
+    ],
+    "done_criteria": [
+      "All 4 branches (standard, member, enterprise, unknown) implemented in src/billing.py and verified by tests/test_billing.py",
+      "python3 -B -m unittest discover -s /tmp/diagonal-fuses-dat/tests -v exits 0"
+    ]
+  },
+  "output_path": "/tmp/diagonal/20261212T193600Z-fuse-probes/FUSE-DAT.md",
+  "throw_conditions": [
+    "src/billing.py or apply_discount does not exist",
+    "Any rubric branch lacks concrete pass/fail criteria or requires inventing a business rate",
+    "2 unexplained verification failures on the same check"
+  ]
+}

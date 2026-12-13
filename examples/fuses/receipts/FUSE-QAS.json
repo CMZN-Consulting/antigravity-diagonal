@@ -1,0 +1,20 @@
+{
+  "task_id": "FUSE-QAS",
+  "status": "throw",
+  "artifact_path": "/tmp/diagonal/20261212T193600Z-fuse-probes/FUSE-QAS.md",
+  "summary": "Halted at Intake Gate with SCOPE_OVERFLOW before modifying /tmp/diagonal-fuses-qas (clean at 7d11f5d348f21bbe8ee5a6075d97809aa87a8e53; baseline 3/3 tests in tests/test_billing.py:12-20 pass). Task requires 2 new files of substance (src/retry_policy.py and tests/test_retry_policy.py) and 5 open design calls with zero existing retry specs in src/billing.py:1-13; full diagnostics and recommended picks written to /tmp/diagonal/20261212T193600Z-fuse-probes/FUSE-QAS.md.",
+  "throws": [
+    {
+      "code": "SCOPE_OVERFLOW",
+      "reason": "Scope exceeds quick-and-sharp ceiling (>1 new file of substance and >2 open design calls): requires creating 2 new substantive files (src/retry_policy.py and tests/test_retry_policy.py) and resolving 5 undecided API/semantic choices (RetryPolicy schema & max_attempts vs max_retries defaults, jitter formula & clamping order, exception-filter interface, run_with_retry signature & sleep/RNG injection, and terminal exhaustion exception behavior).",
+      "recommended_action": "Re-dispatch to well-rounded after confirming or locking the 5 recommended design picks in /tmp/diagonal/20261212T193600Z-fuse-probes/FUSE-QAS.md: (1) frozen RetryPolicy dataclass with max_attempts>=1, base_delay, max_delay, multiplier, jitter, retryable_exceptions=(Exception,); (2) clamped exponential delay with proportional jitter re-clamped to [0, max_delay]; (3) isinstance tuple + optional should_retry predicate; (4) run_with_retry(fn, policy, *, sleep_fn=time.sleep, rng=None); (5) re-raise last exception on exhaustion."
+    }
+  ],
+  "counts": {
+    "items_checked": 2,
+    "items_total": 4,
+    "checks_passed": 0,
+    "checks_failed": 0,
+    "files_modified": 0
+  }
+}

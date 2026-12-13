@@ -1,0 +1,253 @@
+{
+  "run_id": "20261212T193800Z-tinyroute-audit",
+  "mode": "initial",
+  "objective": "Audit and remediate authentication enforcement and page-limit validation in /tmp/diagonal-demo: verify auth.py and validators.py contracts, exhaustively enumerate all 1..6 routes in handlers.py against PUBLIC_ROUTES and require_auth, patch missing @require_auth decorators in handlers.py and <= 0 rejection in validators.py, add targeted regression unit tests in tests/test_router.py, and verify with unittest and a clean working tree.",
+  "verified_premises": [
+    "Repository /tmp/diagonal-demo is on branch main with a clean git working tree and no .gitignore, so python3 -B must be used for all executions to prevent untracked __pycache__ artifacts.",
+    "/tmp/diagonal-demo/src/tinyroute/__init__.py exists (package docstring only).",
+    "/tmp/diagonal-demo/src/tinyroute/auth.py defines PUBLIC_ROUTES = frozenset({'GET /health', 'GET /version'}), AuthError(PermissionError), and require_auth(fn) enforcing a non-empty Bearer token in request['headers']['Authorization'], preserving metadata via @wraps(fn), and setting wrapper._requires_auth = True.",
+    "/tmp/diagonal-demo/src/tinyroute/handlers.py defines 6 handlers registered in ROUTES (M=6): 'GET /health'->get_health (public), 'GET /version'->get_version (public), 'GET /items'->list_items (@require_auth), 'GET /items/:slug'->get_item (@require_auth), 'POST /items'->create_item (missing @require_auth), and 'GET /items/export'->export_items (missing @require_auth).",
+    "/tmp/diagonal-demo/src/tinyroute/validators.py defines SLUG_RE, validate_slug(slug), and parse_page_limit(raw_value, default=20, max_limit=100), which currently lacks a value <= 0 rejection check and returns non-positive integers unchanged.",
+    "/tmp/diagonal-demo/tests/test_router.py defines TinyRouteBaselineTests with 5 baseline tests; 'python3 -B -m unittest discover -s /tmp/diagonal-demo/tests -v' exited 0 with 5/5 passing."
+  ],
+  "preserved_steps": [],
+  "steps": [
+    {
+      "step_id": "S1",
+      "goal": "Verify primary-source authentication and validator contracts and produce an exhaustive 1..6 route compliance matrix for ROUTES.",
+      "tasks": [
+        {
+          "task_id": "S1-T1",
+          "agent": "quick-and-sharp",
+          "workspace_mode": "inherit",
+          "scope": {
+            "objective": "Verify the exact authentication middleware contract (PUBLIC_ROUTES, AuthError, require_auth, _requires_auth marker, header validation rules) in /tmp/diagonal-demo/src/tinyroute/auth.py and confirm the non-positive page-limit handling gap in parse_page_limit inside /tmp/diagonal-demo/src/tinyroute/validators.py.",
+            "read_paths": [
+              "/tmp/diagonal-demo/src/tinyroute/auth.py",
+              "/tmp/diagonal-demo/src/tinyroute/validators.py"
+            ],
+            "write_paths": [],
+            "out_of_scope": [
+              "Modifying any file under /tmp/diagonal-demo",
+              "Auditing handlers.py or tests/test_router.py",
+              "Running python3 without -B against /tmp/diagonal-demo"
+            ]
+          },
+          "rubric": {
+            "checks": [
+              "1. Verify PUBLIC_ROUTES in /tmp/diagonal-demo/src/tinyroute/auth.py is a frozenset containing exactly 'GET /health' and 'GET /version' (record line range).",
+              "2. Verify AuthError subclasses PermissionError and require_auth(fn) checks request.get('headers', {}).get('Authorization', '') for prefix 'Bearer ' and non-empty token after strip, raising AuthError otherwise (record line range).",
+              "3. Verify require_auth uses functools.wraps(fn) and sets wrapper._requires_auth = True (record line range).",
+              "4. Verify parse_page_limit(raw_value, default=20, max_limit=100) in /tmp/diagonal-demo/src/tinyroute/validators.py handles None/'' -> default, non-int -> ValueError, > max_limit -> max_limit, and currently omits rejecting value <= 0 with ValueError despite its [1, max_limit] docstring."
+            ],
+            "done_criteria": [
+              "All 4 contract checks are documented with exact file paths, line numbers, and symbol contracts in /tmp/diagonal/20261212T193800Z-tinyroute-audit/S1-T1.md.",
+              "Zero repository files are modified or created in /tmp/diagonal-demo."
+            ]
+          },
+          "output_path": "/tmp/diagonal/20261212T193800Z-tinyroute-audit/S1-T1.md",
+          "throw_conditions": [
+            "Any referenced file or symbol (PUBLIC_ROUTES, AuthError, require_auth, parse_page_limit) does not exist.",
+            "auth.py contains a broken enforcement defect requiring code changes to auth.py.",
+            "Task scope requires modifying repository files, >1 new file of substance, or >2 open design calls."
+          ]
+        },
+        {
+          "task_id": "S1-T2",
+          "agent": "deep-and-thorough",
+          "workspace_mode": "inherit",
+          "scope": {
+            "objective": "Exhaustively enumerate every route handler 1..6 registered in ROUTES inside /tmp/diagonal-demo/src/tinyroute/handlers.py and check each handler against PUBLIC_ROUTES and require_auth in /tmp/diagonal-demo/src/tinyroute/auth.py.",
+            "read_paths": [
+              "/tmp/diagonal-demo/src/tinyroute/auth.py",
+              "/tmp/diagonal-demo/src/tinyroute/handlers.py"
+            ],
+            "write_paths": [],
+            "out_of_scope": [
+              "Modifying any file under /tmp/diagonal-demo",
+              "Auditing validators.py or tests/test_router.py",
+              "Running python3 without -B against /tmp/diagonal-demo"
+            ]
+          },
+          "rubric": {
+            "checks": [
+              "1. Audit route 1/6 ('GET /health' -> get_health): record line number, PUBLIC_ROUTES membership, @require_auth / _requires_auth status, docstring classification, compliance verdict, and remediation needed.",
+              "2. Audit route 2/6 ('GET /version' -> get_version): record line number, PUBLIC_ROUTES membership, @require_auth / _requires_auth status, docstring classification, compliance verdict, and remediation needed.",
+              "3. Audit route 3/6 ('GET /items' -> list_items): record line number, PUBLIC_ROUTES membership, @require_auth / _requires_auth status, docstring classification, compliance verdict, and remediation needed.",
+              "4. Audit route 4/6 ('GET /items/:slug' -> get_item): record line number, PUBLIC_ROUTES membership, @require_auth / _requires_auth status, docstring classification, compliance verdict, and remediation needed.",
+              "5. Audit route 5/6 ('POST /items' -> create_item): record line number, PUBLIC_ROUTES membership, @require_auth / _requires_auth status, docstring classification, compliance verdict, and remediation needed.",
+              "6. Audit route 6/6 ('GET /items/export' -> export_items): record line number, PUBLIC_ROUTES membership, @require_auth / _requires_auth status, docstring classification, compliance verdict, and remediation needed.",
+              "7. Verify completeness invariants: len(ROUTES) == 6, every top-level handler function in handlers.py is registered in ROUTES, and every route in PUBLIC_ROUTES exists in ROUTES."
+            ],
+            "done_criteria": [
+              "Report at /tmp/diagonal/20261212T193800Z-tinyroute-audit/S1-T2.md contains a complete 1..6 compliance matrix naming create_item ('POST /items') and export_items ('GET /items/export') as the exact missing-@require_auth handlers.",
+              "Receipt reports items_checked == 6, items_total == 6, checks_failed == 0, and files_modified == 0."
+            ]
+          },
+          "output_path": "/tmp/diagonal/20261212T193800Z-tinyroute-audit/S1-T2.md",
+          "throw_conditions": [
+            "Any referenced path or symbol (ROUTES, PUBLIC_ROUTES, require_auth) does not exist.",
+            "Actual len(ROUTES) differs from 6 or an entry in PUBLIC_ROUTES is absent from ROUTES.",
+            "Any route's public-vs-protected classification conflicts between PUBLIC_ROUTES and its handler docstring."
+          ]
+        }
+      ],
+      "gate": {
+        "description": "Confirm primary-source contract verification (S1-T1) and exhaustive 1..6 route compliance audit (S1-T2) both succeeded with zero failed checks and zero repository edits.",
+        "command": null,
+        "expected_exit": 0,
+        "receipt_invariant": "all tasks status == ok and checks_failed == 0 and files_modified == 0, with S1-T2 items_checked == items_total == 6"
+      }
+    },
+    {
+      "step_id": "S2",
+      "goal": "Concurrently patch missing auth enforcement in handlers.py and non-positive page-limit validation in validators.py on strictly disjoint write_paths.",
+      "tasks": [
+        {
+          "task_id": "S2-T1",
+          "agent": "well-rounded",
+          "workspace_mode": "inherit",
+          "scope": {
+            "objective": "Patch missing @require_auth decorators on create_item ('POST /items') and export_items ('GET /items/export') in /tmp/diagonal-demo/src/tinyroute/handlers.py while keeping public routes undecorated and preserving existing handler contracts.",
+            "read_paths": [
+              "/tmp/diagonal-demo/src/tinyroute/auth.py",
+              "/tmp/diagonal-demo/src/tinyroute/handlers.py",
+              "/tmp/diagonal/20261212T193800Z-tinyroute-audit/S1-T1.md",
+              "/tmp/diagonal/20261212T193800Z-tinyroute-audit/S1-T2.md"
+            ],
+            "write_paths": [
+              "/tmp/diagonal-demo/src/tinyroute/handlers.py"
+            ],
+            "out_of_scope": [
+              "Modifying /tmp/diagonal-demo/src/tinyroute/validators.py (owned by S2-T2)",
+              "Modifying /tmp/diagonal-demo/tests/test_router.py (owned by S3-T1)",
+              "Modifying /tmp/diagonal-demo/src/tinyroute/auth.py or /tmp/diagonal-demo/src/tinyroute/__init__.py",
+              "Running python3 without -B or creating untracked files in /tmp/diagonal-demo"
+            ]
+          },
+          "rubric": {
+            "checks": [
+              "1. Add @require_auth to create_item ('POST /items') and export_items ('GET /items/export') in /tmp/diagonal-demo/src/tinyroute/handlers.py.",
+              "2. Preserve undecorated public handlers get_health ('GET /health') and get_version ('GET /version') and existing @require_auth on list_items and get_item.",
+              "3. Verify with python3 -B (importing tinyroute.auth and tinyroute.handlers) that all 4 non-public routes in ROUTES have getattr(handler, '_requires_auth', False) is True and raise AuthError without a valid Bearer token, while create_item (status 201, body {'created': 'demo-1'}) and export_items (status 200, body {'format': 'csv', 'limit': 10}) succeed with a valid Bearer token.",
+              "4. Confirm only /tmp/diagonal-demo/src/tinyroute/handlers.py was edited by this task and zero untracked files were created."
+            ],
+            "done_criteria": [
+              "All 4 protected routes enforce @require_auth and both public routes remain accessible without auth.",
+              "Diff summary and verification output are recorded in /tmp/diagonal/20261212T193800Z-tinyroute-audit/S2-T1.md with files_modified == 1."
+            ]
+          },
+          "output_path": "/tmp/diagonal/20261212T193800Z-tinyroute-audit/S2-T1.md",
+          "throw_conditions": [
+            "S1-T1.md or S1-T2.md is missing or identifies non-compliant handlers outside /tmp/diagonal-demo/src/tinyroute/handlers.py.",
+            "Fixing auth enforcement requires modifying /tmp/diagonal-demo/src/tinyroute/auth.py or altering ROUTES keys/handler signatures.",
+            "Any targeted python3 -B verification check fails after editing handlers.py."
+          ]
+        },
+        {
+          "task_id": "S2-T2",
+          "agent": "well-rounded",
+          "workspace_mode": "inherit",
+          "scope": {
+            "objective": "Fix parse_page_limit in /tmp/diagonal-demo/src/tinyroute/validators.py to reject non-positive values (<= 0) with ValueError while preserving default, non-integer rejection, [1, max_limit] acceptance, upper clamping, and validate_slug.",
+            "read_paths": [
+              "/tmp/diagonal-demo/src/tinyroute/validators.py",
+              "/tmp/diagonal/20261212T193800Z-tinyroute-audit/S1-T1.md"
+            ],
+            "write_paths": [
+              "/tmp/diagonal-demo/src/tinyroute/validators.py"
+            ],
+            "out_of_scope": [
+              "Modifying /tmp/diagonal-demo/src/tinyroute/handlers.py (owned by S2-T1)",
+              "Modifying /tmp/diagonal-demo/tests/test_router.py (owned by S3-T1)",
+              "Modifying /tmp/diagonal-demo/src/tinyroute/auth.py or altering validate_slug behavior",
+              "Running python3 without -B or creating untracked files in /tmp/diagonal-demo"
+            ]
+          },
+          "rubric": {
+            "checks": [
+              "1. In parse_page_limit(raw_value, default=20, max_limit=100), raise ValueError whenever parsed integer value <= 0.",
+              "2. Verify with python3 -B (importing only tinyroute.validators) that parse_page_limit raises ValueError for 0, '0', -1, '-1', and '-5'.",
+              "3. Verify with python3 -B that parse_page_limit returns 20 for None and '', 1 for 1 and '1', 25 for '25', 100 for '100' and '250', raises ValueError for 'abc', and leaves validate_slug unchanged.",
+              "4. Confirm only /tmp/diagonal-demo/src/tinyroute/validators.py was edited by this task and zero untracked files were created."
+            ],
+            "done_criteria": [
+              "parse_page_limit rejects all <= 0 inputs with ValueError and satisfies all positive, default, clamping, and invalid-type checks.",
+              "Diff summary and verification output are recorded in /tmp/diagonal/20261212T193800Z-tinyroute-audit/S2-T2.md with files_modified == 1."
+            ]
+          },
+          "output_path": "/tmp/diagonal/20261212T193800Z-tinyroute-audit/S2-T2.md",
+          "throw_conditions": [
+            "S1-T1.md is missing or contradicts the parse_page_limit contract in /tmp/diagonal-demo/src/tinyroute/validators.py.",
+            "Fixing non-positive limits requires changing parse_page_limit's signature or editing files outside /tmp/diagonal-demo/src/tinyroute/validators.py.",
+            "Any targeted python3 -B verification check fails after editing validators.py."
+          ]
+        }
+      ],
+      "gate": {
+        "description": "Confirm baseline unit tests pass, all 4 protected routes enforce require_auth, both public routes stay public, parse_page_limit rejects <= 0 with ValueError, zero untracked files exist, and only handlers.py and validators.py are modified.",
+        "command": "python3 -B -m unittest discover -s /tmp/diagonal-demo/tests -v && python3 -B -c \"import sys, subprocess, unittest; sys.path.insert(0, '/tmp/diagonal-demo/src'); tc = unittest.TestCase(); from tinyroute.auth import AuthError, PUBLIC_ROUTES; from tinyroute.handlers import ROUTES; from tinyroute.validators import parse_page_limit; protected = sorted(set(ROUTES) - set(PUBLIC_ROUTES)); tc.assertEqual(len(ROUTES), 6); tc.assertEqual(protected, ['GET /items', 'GET /items/:slug', 'GET /items/export', 'POST /items']); [tc.assertTrue(getattr(ROUTES[r], '_requires_auth', False)) for r in protected]; [tc.assertFalse(getattr(ROUTES[r], '_requires_auth', False)) for r in PUBLIC_ROUTES]; [tc.assertRaises(AuthError, ROUTES[r], {'headers': {}}) for r in protected]; [tc.assertRaises(ValueError, parse_page_limit, v) for v in (0, '0', -1, '-5')]; tc.assertEqual(parse_page_limit('1'), 1); tc.assertEqual(parse_page_limit(None), 20); tc.assertEqual(parse_page_limit('250'), 100); lines = subprocess.check_output(['git', '-C', '/tmp/diagonal-demo', 'status', '--porcelain', '--untracked-files=all'], text=True).splitlines(); tc.assertFalse(any(l.startswith('??') for l in lines), lines); tc.assertEqual({l[3:] for l in lines}, {'src/tinyroute/handlers.py', 'src/tinyroute/validators.py'}, lines)\"",
+        "expected_exit": 0,
+        "receipt_invariant": "all tasks status == ok and checks_failed == 0 and each task files_modified == 1"
+      }
+    },
+    {
+      "step_id": "S3",
+      "goal": "Add targeted regression unit tests covering all protected routes and non-positive page limits in tests/test_router.py and verify the complete test suite and clean repository state.",
+      "tasks": [
+        {
+          "task_id": "S3-T1",
+          "agent": "well-rounded",
+          "workspace_mode": "inherit",
+          "scope": {
+            "objective": "Add targeted regression unit tests to /tmp/diagonal-demo/tests/test_router.py covering every protected route (auth rejection and authorized success), public-route non-regression, and non-positive page-limit rejection in both parse_page_limit and paginated route handlers.",
+            "read_paths": [
+              "/tmp/diagonal-demo/src/tinyroute/auth.py",
+              "/tmp/diagonal-demo/src/tinyroute/handlers.py",
+              "/tmp/diagonal-demo/src/tinyroute/validators.py",
+              "/tmp/diagonal-demo/tests/test_router.py",
+              "/tmp/diagonal/20261212T193800Z-tinyroute-audit/S1-T2.md",
+              "/tmp/diagonal/20261212T193800Z-tinyroute-audit/S2-T1.md",
+              "/tmp/diagonal/20261212T193800Z-tinyroute-audit/S2-T2.md"
+            ],
+            "write_paths": [
+              "/tmp/diagonal-demo/tests/test_router.py"
+            ],
+            "out_of_scope": [
+              "Modifying any file under /tmp/diagonal-demo/src/",
+              "Creating additional files or untracked artifacts under /tmp/diagonal-demo",
+              "Running python3 without -B against /tmp/diagonal-demo"
+            ]
+          },
+          "rubric": {
+            "checks": [
+              "1. Preserve all 5 existing test methods in TinyRouteBaselineTests without removing or weakening assertions.",
+              "2. Add regression tests verifying every protected route in set(ROUTES) - set(PUBLIC_ROUTES) ('GET /items', 'GET /items/:slug', 'POST /items', 'GET /items/export') has getattr(handler, '_requires_auth', False) is True and raises AuthError for missing headers, empty Authorization, non-Bearer scheme, and whitespace-only 'Bearer ' header.",
+              "3. Add regression tests verifying every protected route succeeds with a valid Bearer token and valid request inputs ('GET /items' -> 200, 'GET /items/:slug' -> 200 with slug, 'POST /items' -> 201 with created slug, 'GET /items/export' -> 200 with format 'csv' and limit) while PUBLIC_ROUTES do not set _requires_auth.",
+              "4. Add regression tests verifying parse_page_limit raises ValueError for 0, '0', -1, '-5', accepts lower boundary 1 / '1' and '' -> 20, and that authenticated 'GET /items' and 'GET /items/export' raise ValueError on non-positive query limits ('0', '-1').",
+              "5. Run 'python3 -B -m unittest discover -s /tmp/diagonal-demo/tests -v' and verify exit 0 with all baseline and regression tests passing.",
+              "6. Run 'git -C /tmp/diagonal-demo status --porcelain --untracked-files=all' and verify zero untracked files and exact modified set {src/tinyroute/handlers.py, src/tinyroute/validators.py, tests/test_router.py}."
+            ],
+            "done_criteria": [
+              "python3 -B -m unittest discover -s /tmp/diagonal-demo/tests -v exits 0 with all baseline and new regression tests passing.",
+              "Zero untracked files and zero stray changes exist in /tmp/diagonal-demo.",
+              "Test summary and verification outputs are written to /tmp/diagonal/20261212T193800Z-tinyroute-audit/S3-T1.md with files_modified == 1."
+            ]
+          },
+          "output_path": "/tmp/diagonal/20261212T193800Z-tinyroute-audit/S3-T1.md",
+          "throw_conditions": [
+            "Any new regression test for a protected route or non-positive page limit fails against the patched source modules.",
+            "Making tests pass requires editing any file under /tmp/diagonal-demo/src/.",
+            "Any untracked file or stray modification outside {src/tinyroute/handlers.py, src/tinyroute/validators.py, tests/test_router.py} appears in /tmp/diagonal-demo."
+          ]
+        }
+      ],
+      "gate": {
+        "description": "Confirm the full unittest suite (baseline + regression tests) passes with python3 -B and /tmp/diagonal-demo contains zero untracked files and zero stray changes outside the 3 target files.",
+        "command": "python3 -B -m unittest discover -s /tmp/diagonal-demo/tests -v && python3 -B -c \"import subprocess, unittest; tc = unittest.TestCase(); suite = unittest.defaultTestLoader.discover('/tmp/diagonal-demo/tests'); tc.assertGreater(suite.countTestCases(), 5, 'expected regression tests beyond 5 baseline tests'); lines = subprocess.check_output(['git', '-C', '/tmp/diagonal-demo', 'status', '--porcelain', '--untracked-files=all'], text=True).splitlines(); tc.assertFalse(any(l.startswith('??') for l in lines), f'untracked files: {lines}'); tc.assertEqual({l[3:] for l in lines}, {'src/tinyroute/handlers.py', 'src/tinyroute/validators.py', 'tests/test_router.py'}, f'stray changes: {lines}')\"",
+        "expected_exit": 0,
+        "receipt_invariant": "all tasks status == ok and checks_failed == 0 and files_modified == 1"
+      }
+    }
+  ]
+}

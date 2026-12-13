@@ -1,0 +1,14 @@
+{
+  "task_id": "PLAN",
+  "status": "ok",
+  "artifact_path": "/tmp/diagonal/20261212T193800Z-tinyroute-audit/plan.json",
+  "summary": "3-step, 5-task DAG covering parallel primary-source contract verification and 1..6 route compliance audit (S1), parallel disjoint remediation of handlers.py and validators.py (S2), and regression tests plus final unittest and clean-tree verification in tests/test_router.py (S3). Key risk boundaries: enforcing python3 -B everywhere because /tmp/diagonal-demo has no .gitignore, keeping auth.py read-only, and gating S3 on verified S2 fixes.",
+  "throws": [],
+  "counts": {
+    "items_checked": 6,
+    "items_total": 6,
+    "checks_passed": 6,
+    "checks_failed": 0,
+    "files_modified": 0
+  }
+}
