@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Diagonal 4-tier Gemini 4 orchestration logo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Diagonal 4-tier Gemini orchestration logo">
   <defs>
     <linearGradient id="bg" x1="24" y1="24" x2="232" y2="232" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#0F172A"/>
@@ -20,7 +20,7 @@
   <path d="M80 112 L132 140 L184 168" stroke="url(#diag)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
   <!-- Planner node: Neon @ XHigh -->
   <circle cx="132" cy="76" r="15" fill="#A855F7" stroke="#F8FAFC" stroke-width="4"/>
-  <!-- Executor 1: Hydrogen @ High (lightest model, high effort) -->
+  <!-- Executor 1: Helium @ High (lightest model, high effort) -->
   <circle cx="80" cy="112" r="12" fill="#38BDF8" stroke="#F8FAFC" stroke-width="3.5"/>
   <!-- Executor 2: Neon @ Medium (balanced generalist) -->
   <circle cx="132" cy="140" r="12" fill="#818CF8" stroke="#F8FAFC" stroke-width="3.5"/>

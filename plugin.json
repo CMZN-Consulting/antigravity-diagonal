@@ -3,7 +3,7 @@
   "name": "diagonal",
   "displayName": "Diagonal",
   "version": "1.0.0",
-  "description": "4-tier Gemini 4 orchestration: Neon XHigh planner over parallel Hydrogen High, Neon Medium, and Carbon Low executors with exception-only replanning.",
+  "description": "4-tier Gemini orchestration: Neon XHigh planner over parallel Helium High, Neon Medium, and Carbon Low executors with exception-only replanning.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Use /diagonal to audit our API handlers for auth and validation edge cases, patch defects, and verify with targeted tests",

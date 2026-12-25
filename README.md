@@ -8,10 +8,10 @@ Diagonal is an experimental [Google Antigravity](https://antigravity.google/docs
 
 In a [small Python demo](examples/2026-12-12-tinyroute-audit/FINAL-REPORT.md), two workers checked different parts of a routing library. Two more edited separate files at the same time. A final worker added five regression tests. All ten tests passed.
 
-| Role                                             | Gemini 4 setting  | What the role did in the demo                                                          |
+| Role                                             | Current setting   | What the role did in the 12 Dec demo                                                   |
 | ------------------------------------------------ | ----------------- | -------------------------------------------------------------------------------------- |
 | [Planner](agents/planner.md)                     | Neon · Extra High | Read the repository and divided the work into three steps.                             |
-| [Deep and thorough](agents/deep-and-thorough.md) | Hydrogen · High   | Checked all six routes against the authentication rules.                               |
+| [Deep and thorough](agents/deep-and-thorough.md) | Helium · High     | Checked all six routes against the authentication rules (ran on Hydrogen · High then). |
 | [Quick and sharp](agents/quick-and-sharp.md)     | Carbon · Low      | Checked the authentication contract and the handling of zero and negative page limits. |
 | [Well rounded](agents/well-rounded.md)           | Neon · Medium     | Fixed two handlers and a validator in parallel sessions, then added tests.             |
 
@@ -21,22 +21,24 @@ The [objective](examples/2026-12-12-tinyroute-audit/OBJECTIVE.md) specified all 
 
 ## Try it
 
-We tested the interactive CLI on Linux x86_64 with `agy` 1.5.30 and a Google Cloud Pay As You Go account on 12 December 2026. Other accounts, CLI versions, macOS, Windows and the desktop app remain untested. The prompts use Unix paths and commands.
+We tested `agy` `1.6.4` on Linux x86_64 with a Google Cloud Pay As You Go account on 25 December 2026 (`agy models`, `agy plugin validate --strict`, and paired `gemini-helium-high` vs. `gemini-4-hydrogen-high` stop probes and audit units). The recorded Tinyroute swarm run and isolated plugin lifecycle checks in `examples/` were run on `agy` `1.5.30` on 12–13 December 2026.
+
+Google's [business models documentation](https://antigravity.google/docs/business/models) states that **Gemini Helium** on Gemini Enterprise and Google Cloud Pay As You Go requires **`agy` CLI `1.5.32+`** (or Antigravity App `2.41.1+`), administrator enablement, and the `global` or `us` location. We have not installed or tested `1.5.32` itself; `1.6.4` is the version verified here. Other accounts, CLI versions, macOS, Windows and the desktop app remain untested. The prompts use Unix paths and commands.
 
 ### 1. Check your models
 
 Run `agy models` and look for all four identifiers below. On Linux you can filter the output with
 
 ```sh
-agy models | grep -E '^[[:space:]]*gemini-4-(neon-(xhigh|medium)|hydrogen-high|carbon-low)([[:space:]]|$)'
+agy models | grep -E '^[[:space:]]*(gemini-helium-high|gemini-4-(neon-(xhigh|medium)|carbon-low))([[:space:]]|$)'
 ```
 
 - `gemini-4-neon-xhigh`
-- `gemini-4-hydrogen-high`
+- `gemini-helium-high`
 - `gemini-4-neon-medium`
 - `gemini-4-carbon-low`
 
-The [skill](skills/diagonal/SKILL.md) asks the coordinator to stop if any setting is missing. There is no fallback. We have only tested an account with all four. To experiment with different assignments, change the model table and role instructions together in a fork.
+Note the unnumbered Helium identifier (`gemini-helium-high`, not `gemini-4-helium-high`). The [skill](skills/diagonal/SKILL.md) asks the coordinator to stop if any setting is missing. There is no silent fallback. We have only tested an account with all four. To experiment with different assignments—for example keeping `gemini-4-hydrogen-high` on pre-`1.5.32` CLIs or regions outside `global` and `us`—change the model table and role instructions together in a fork.
 
 ### 2. Install the plugin
 
@@ -88,7 +90,7 @@ Budget for those turns even when the prompt calls for an immediate stop. The sep
 
 ## Why these settings?
 
-The name comes from a diagonal across the three worker settings in the [Artificial Analysis Intelligence Index](https://artificialanalysis.ai/methodology/intelligence-benchmarking). These are general model scores from the 12 December 2026 snapshot of version 5.0.2. Bold marks the three workers. Neon Extra High plans the job.
+The name comes from a diagonal across the three worker effort levels in the original 12 December 2026 [Artificial Analysis Intelligence Index](https://artificialanalysis.ai/methodology/intelligence-benchmarking) snapshot (version 5.0.2). Bold marks the three original worker settings; Neon Extra High plans the job. `deep-and-thorough` now uses [Gemini Helium](https://deepmind.google/models/model-cards/gemini-helium/) at `high` (`gemini-helium-high`, adapted from Hydrogen) after paired stop-probe and compliance-audit checks on `agy` `1.6.4` matched `gemini-4-hydrogen-high` on stops and false findings.
 
 | Model                                                              |    Low | Medium |   High | Extra High |
 | ------------------------------------------------------------------ | -----: | -----: | -----: | ---------: |
@@ -96,20 +98,20 @@ The name comes from a diagonal across the three worker settings in the [Artifici
 | [Neon](https://artificialanalysis.ai/models/gemini-4-neon)         |     44 | **55** |     60 |         62 |
 | [Carbon](https://artificialanalysis.ai/models/gemini-4-carbon)     | **54** |     58 |     60 |          — |
 
-**Why not use Neon Medium for every worker?** It scores above both other worker settings here. It costs more per token than Hydrogen and less than Carbon at the [rates used for our estimate](examples/2026-12-12-tinyroute-audit/RUN.md). “Quick” describes a narrow assignment. Carbon Low took the longest in the three stop probes. The planner's general advice about cheaper models is no substitute for checking actual usage.
+**Why not use Neon Medium for every worker?** It scores above both other worker settings here. It costs more per token than Helium or Hydrogen and less than Carbon at the [rates used for our estimate](examples/2026-12-12-tinyroute-audit/RUN.md). “Quick” describes a narrow assignment. Carbon Low took the longest in the three stop probes. The planner's general advice about cheaper models is no substitute for checking actual usage.
 
 Our hypothesis is that different models suit different kinds of checks. The obvious comparison is to repeat the same tasks with Neon Medium in all worker roles. We have no such comparison yet, or a head-to-head run against plain Swarm or Orchestrator.
 
 <details>
 <summary>Model family and benchmark costs</summary>
 
-Google DeepMind describes [Carbon](https://deepmind.google/models/model-cards/gemini-4-carbon/) as based on [Argon](https://deepmind.google/models/model-cards/gemini-4-argon/). Both [Hydrogen](https://deepmind.google/models/model-cards/gemini-4-hydrogen/) and [Neon](https://deepmind.google/models/model-cards/gemini-4-neon/) are adaptations of Carbon. Different settings can still share blind spots.
+Google DeepMind describes [Carbon](https://deepmind.google/models/model-cards/gemini-4-carbon/) as based on [Argon](https://deepmind.google/models/model-cards/gemini-4-argon/). Both [Hydrogen](https://deepmind.google/models/model-cards/gemini-4-hydrogen/) and [Neon](https://deepmind.google/models/model-cards/gemini-4-neon/) are adaptations of Carbon, and [Helium](https://deepmind.google/models/model-cards/gemini-helium/) is adapted from Hydrogen. Different settings can still share blind spots.
 
 The same three Artificial Analysis model pages linked above reported these average costs per evaluation task on 12 December 2026. They reflect the benchmark workload. For the cost of the Python example, see [the per-worker calculation](examples/2026-12-12-tinyroute-audit/RUN.md).
 
 | Model             |              Low effort |        Medium effort |               High effort | Extra High effort |
 | ----------------- | ----------------------: | -------------------: | ------------------------: | ----------------: |
-| Gemini 4 Hydrogen |                   $0.37 |                $0.80 | $1.87 (deep-and-thorough) |             $3.16 |
+| Gemini 4 Hydrogen |                   $0.37 |                $0.80 | $1.87 (prior deep-and-thorough) |             $3.16 |
 | Gemini 4 Neon     |                   $0.88 | $1.90 (well-rounded) |                     $3.74 |   $6.44 (planner) |
 | Gemini 4 Carbon   | $7.19 (quick-and-sharp) |                $6.59 |                     $7.76 |               n/a |
 
@@ -119,8 +121,8 @@ On that benchmark Neon Medium scored one point above Carbon Low at about a quart
 
 ## How this fits Antigravity
 
-- [Swarm](https://antigravity.google/docs/swarm/) provides the parallel sessions and shared board. Diagonal supplies the model assignments, file scopes and checks. The skill uses internal Swarm actions observed on `agy` 1.5.30. Their names and arguments may change.
-- [Orchestrator](https://antigravity.google/docs/models/) pairs a planner and an executor within one conversation. Google documents a fixed Carbon High and Hydrogen High pairing for [Gemini Enterprise](https://antigravity.google/docs/enterprise/) and Application Default Credentials. Google AI Pro and Ultra allow model selection. We did not test Diagonal on those accounts.
+- [Swarm](https://antigravity.google/docs/swarm/) provides the parallel sessions and shared board. Diagonal supplies the model assignments, file scopes and checks. The skill uses internal Swarm actions observed on `agy` 1.5.30 and 1.6.4. Their names and arguments may change.
+- [Orchestrator](https://antigravity.google/docs/models/) pairs a planner and an executor within one conversation. On [Gemini Enterprise](https://antigravity.google/docs/business/models), Google Cloud Pay As You Go and Application Default Credentials, custom planner/executor selection requires CLI `1.5.28+` (App `2.40.0+`) and defaults to Neon High with Helium High on CLI `1.5.32+` in `global` and `us` locations (falling back to Hydrogen High elsewhere; earlier builds used a fixed Carbon High and Hydrogen High pairing). Google AI Pro and Ultra also allow model selection. We did not test Diagonal on those accounts.
 - The [role files](agents/) set `mainAgent: true` and `subagent: false`. The [plugin format](https://antigravity.google/docs/build-plugins/) supports broad subagent tiers. Diagonal requests specific models through Swarm instead. The [headless examples](skills/diagonal/references/contract.md) invoke individual roles manually. We have not tested a complete headless workflow.
 
 Other projects with model-specific assignments include [oh-my-antigravity](https://github.com/Joonghyun-Lee-Frieren/oh-my-antigravity) and [agy-swarm-forge](https://github.com/MICAHFANG/agy-swarm-forge). Related approaches include [agystack](https://github.com/jtaroreh/agystack), [superpowers-antigravity](https://github.com/roundpilot/superpowers-antigravity) and [antigravity-codex-worker](https://github.com/lbc9168/antigravity-codex-worker).

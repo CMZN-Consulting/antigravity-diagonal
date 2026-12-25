@@ -149,7 +149,7 @@ When orchestrating from an unsandboxed shell or CI runner (outside an interactiv
 ```bash
 # 1. Fail-closed preflight
 available="$(agy models)"
-for slug in gemini-4-neon-xhigh gemini-4-hydrogen-high gemini-4-neon-medium gemini-4-carbon-low; do
+for slug in gemini-4-neon-xhigh gemini-helium-high gemini-4-neon-medium gemini-4-carbon-low; do
   grep -q "^${slug}\b" <<<"$available" || { echo "Missing required Diagonal model: ${slug}" >&2; exit 1; }
 done
 
@@ -157,7 +157,7 @@ done
 agy --agent planner --model gemini-4-neon-xhigh --output-format json -p "<objective + output_path>"
 
 # 3. Dispatch executors in parallel on exact pinned models
-agy --agent deep-and-thorough --model gemini-4-hydrogen-high --output-format json -p "<S1-T1 payload>" &
+agy --agent deep-and-thorough --model gemini-helium-high --output-format json -p "<S1-T1 payload>" &
 agy --agent well-rounded      --model gemini-4-neon-medium   --output-format json -p "<S1-T2 payload>" &
 agy --agent quick-and-sharp   --model gemini-4-carbon-low    --output-format json -p "<S1-T3 payload>" &
 wait

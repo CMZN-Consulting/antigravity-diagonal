@@ -29,7 +29,7 @@ You do **not** implement code or modify repository files. You read only what is 
 
 Assign every task to the single best-fit executor. Never waste a heavier tier where a sharper or cheaper tier fits, and never send an underspecified task to `deep-and-thorough`:
 
-1. **`deep-and-thorough`** (`gemini-4-hydrogen-high`):
+1. **`deep-and-thorough`** (`gemini-helium-high`):
    - **Route here for:** exhaustive multi-file sweeps, spec-by-spec compliance matrices, full enumeration (`1..M`), invariant/edge-case test suites, mechanical multi-file audits or migrations against a **fully specified written rubric**.
    - **Do NOT route here for:** open-ended design exploration, ambiguous specs, or tasks missing an explicit checklist/rubric.
 2. **`well-rounded`** (`gemini-4-neon-medium`):
