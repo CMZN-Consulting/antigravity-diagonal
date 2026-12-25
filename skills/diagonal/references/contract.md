@@ -61,6 +61,8 @@ Executors write all bulk logs, checklists, diffs, and evidence to `output_path` 
 }
 ```
 
+Field rule: `counts.files_modified` counts only repository files created or modified (never `output_path` or files under `/tmp/diagonal/`); read-only tasks (`scope.write_paths: []`) and pre-edit throws MUST report `files_modified: 0`. `"throws"` MUST be `[]` when `"status": "ok"`, and a non-empty array of `{"code", "reason", "recommended_action"}` objects when `"status": "throw"`.
+
 ### Example `throw` Receipt (`quick-and-sharp` Early Scope Fuse)
 
 ```json
